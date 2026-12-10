@@ -8,6 +8,8 @@
 A small Windows tool that finds every git worktree Claude Code and Codex left on your local drives, shows what each one
 holds and how much space it takes, and removes the old ones that hold nothing worth keeping.
 
+![Worktree Cleaner showing a list of worktrees with their size, idle time and state](docs/screenshot.png)
+
 ## What it shows
 
 The window has a header with the totals, a sidebar with four views and the cleanup rules, an activity log at the bottom
