@@ -1,0 +1,45 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path build/Release/worktree_janitor.exe, README.md -DestinationPath worktree_janitor-windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worktree_janitor-windows-x64
+          path: worktree_janitor-windows-x64.zip
+
+      # every build of main replaces the files of the "latest" release, so the README can link to a fixed download address
+      - name: Publish latest build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f latest
+          git push -f origin latest
+          if ! gh release view latest > /dev/null 2>&1; then
+            gh release create latest --title "Latest build" --notes "Built automatically from the newest commit on main." --prerelease
+          fi
+          gh release upload latest worktree_janitor-windows-x64.zip --clobber
