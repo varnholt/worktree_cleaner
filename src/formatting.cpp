@@ -55,4 +55,9 @@ std::string formatAge(const std::optional<std::chrono::system_clock::time_point>
    return std::format("{} mo", duration_cast<months>(age).count());
 }
 
+std::string formatCount(int32_t count, const char* singular, const char* plural)
+{
+   return std::format("{} {}", count, (count == 1) ? singular : plural);
+}
+
 }  // namespace Formatting

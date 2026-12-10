@@ -1,5 +1,6 @@
 #include "worktree.h"
 
+#include <algorithm>
 #include <format>
 
 void noteActivity(Worktree& worktree, std::chrono::system_clock::time_point time)
@@ -125,6 +126,12 @@ const char* describeKind(WorktreeKind kind)
    }
 
    return "other folder next to worktrees";
+}
+
+const Worktree* findWorktree(const std::vector<Worktree>& worktrees, const std::filesystem::path& path)
+{
+   const auto found = std::ranges::find(worktrees, path, &Worktree::_path);
+   return (found != worktrees.end()) ? &*found : nullptr;
 }
 
 const char* agentName(Agent agent)

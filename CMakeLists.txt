@@ -59,6 +59,8 @@ add_executable(${PROJECT_NAME} WIN32
    src/pathutils.h
    src/processrunner.cpp
    src/processrunner.h
+   src/removaldialog.cpp
+   src/removaldialog.h
    src/repositoriespanel.cpp
    src/repositoriespanel.h
    src/repository.h

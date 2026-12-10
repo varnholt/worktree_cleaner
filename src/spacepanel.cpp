@@ -26,6 +26,9 @@ constexpr ImU32 group_border = IM_COL32(70, 72, 80, 255);
 constexpr ImU32 item_border = IM_COL32(0, 0, 0, 150);
 constexpr ImU32 item_label = IM_COL32(10, 10, 12, 230);
 constexpr ImU32 group_label = IM_COL32(220, 222, 228, 255);
+constexpr ImVec4 selection_strip_color{0.16f, 0.24f, 0.40f, 1.0f};
+constexpr ImU32 checkbox_background = IM_COL32(20, 22, 26, 170);
+constexpr ImU32 checkbox_border = IM_COL32(255, 255, 255, 200);
 
 enum ListColumn
 {
@@ -207,6 +210,27 @@ bool contains(const TreemapRectangle& rectangle, const ImVec2& point)
           (point.y < rectangle._y + rectangle._height);
 }
 
+/// \brief draws a checkbox like ImGui's at the position and returns the width it takes, spacing included.
+float drawCheckbox(ImDrawList& draw_list, const ImVec2& position, bool checked)
+{
+   const auto size = ImGui::GetTextLineHeight();
+   const auto max = ImVec2{position.x + size, position.y + size};
+   const auto rounding = ImGui::GetStyle().FrameRounding * 0.6f;
+   draw_list.AddRectFilled(position, max, checked ? ImGui::GetColorU32(UiStyle::accent_color) : checkbox_background, rounding);
+   draw_list.AddRect(position, max, checkbox_border, rounding);
+   if (checked)
+   {
+      const ImVec2 tick[] = {
+         ImVec2{position.x + size * 0.22f, position.y + size * 0.52f},
+         ImVec2{position.x + size * 0.42f, position.y + size * 0.72f},
+         ImVec2{position.x + size * 0.78f, position.y + size * 0.30f},
+      };
+      draw_list.AddPolyline(tick, 3, IM_COL32_WHITE, ImDrawFlags_None, size * 0.14f);
+   }
+
+   return size + ImGui::GetStyle().ItemInnerSpacing.x;
+}
+
 void drawItem(ImDrawList& draw_list, const TreemapItem& item, const TreemapRectangle& rectangle, bool hovered)
 {
    const auto min = toMin(rectangle);
@@ -228,13 +252,20 @@ void drawItem(ImDrawList& draw_list, const TreemapItem& item, const TreemapRecta
    }
 
    const auto line_height = ImGui::GetTextLineHeight();
-   if ((rectangle._width > minimum_label_width) && (rectangle._height > line_height))
+   if ((rectangle._width <= minimum_label_width) || (rectangle._height <= line_height))
    {
-      const auto label = selected ? "[x] " + item._label : item._label;
-      draw_list.PushClipRect(min, max, true);
-      draw_list.AddText(ImVec2{min.x + group_padding * 2.0f, min.y + group_padding}, item_label, label.c_str());
-      draw_list.PopClipRect();
+      return;
    }
+
+   auto label_x = min.x + group_padding * 2.0f;
+   if (item._worktree != nullptr)
+   {
+      label_x += drawCheckbox(draw_list, ImVec2{label_x, min.y + group_padding}, selected);
+   }
+
+   draw_list.PushClipRect(min, max, true);
+   draw_list.AddText(ImVec2{label_x, min.y + group_padding}, item_label, item._label.c_str());
+   draw_list.PopClipRect();
 }
 
 void drawItemTooltip(const TreemapGroup& group, const TreemapItem& item)
@@ -245,11 +276,80 @@ void drawItemTooltip(const TreemapGroup& group, const TreemapItem& item)
    ImGui::Text("%s, %s", Formatting::formatSize(item._size_bytes).c_str(), item._detail.c_str());
    if (item._worktree != nullptr)
    {
-      ImGui::TextDisabled("Click to %s it for removal", item._worktree->_selected ? "unselect" : "select");
+      ImGui::TextDisabled("Click to %s it for removal", item._worktree->_selected ? "untick" : "tick");
    }
    ImGui::EndTooltip();
 }
 }  // namespace
+
+SpacePanel::SpacePanel(RemovalDialog& removal_dialog) : _removal_dialog(removal_dialog)
+{
+}
+
+void SpacePanel::drawSelectionBar(Inventory& inventory, const CleanupSettings& settings)
+{
+   std::vector<std::filesystem::path> selected;
+   uint64_t selected_bytes = 0;
+   for (const auto& worktree : inventory.worktrees())
+   {
+      if (worktree._selected && settings.isShown(worktree))
+      {
+         selected.push_back(worktree._path);
+         selected_bytes += worktree._size_bytes.value_or(0);
+      }
+   }
+
+   ImGui::AlignTextToFramePadding();
+   if (selected.empty())
+   {
+      ImGui::TextDisabled("Tick worktree boxes in the map to remove them. Right-click a list entry to tick its old and safe worktrees.");
+      ImGui::SameLine();
+      ImGui::Dummy(ImVec2{0.0f, ImGui::GetFrameHeight()});
+      return;
+   }
+
+   // a tinted strip, so the next step stands out from the legend above it
+   const auto& style = ImGui::GetStyle();
+   const auto strip_height = ImGui::GetFrameHeight() + style.WindowPadding.y;
+   ImGui::PushStyleColor(ImGuiCol_ChildBg, selection_strip_color);
+   ImGui::BeginChild("selection", ImVec2{0.0f, strip_height}, ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar);
+   ImGui::PopStyleColor();
+   ImGui::SetCursorPosY((strip_height - ImGui::GetFrameHeight()) * 0.5f);
+   ImGui::AlignTextToFramePadding();
+   ImGui::Text(
+      "%s ticked  ·  %s will be freed",
+      Formatting::formatCount(static_cast<int32_t>(selected.size()), "worktree", "worktrees").c_str(),
+      Formatting::formatSize(selected_bytes).c_str()
+   );
+
+   const auto delete_label = UiStyle::withIcon(
+      UiStyle::Icon::remove,
+      std::format(
+         "Delete {} ({})...",
+         Formatting::formatCount(static_cast<int32_t>(selected.size()), "folder", "folders"),
+         Formatting::formatSize(selected_bytes)
+      )
+         .c_str()
+   );
+   const auto untick_label = UiStyle::withIcon(UiStyle::Icon::select_none, "Untick all");
+   ImGui::SameLine();
+   UiWidgets::alignRight(UiWidgets::buttonWidth(delete_label.c_str()) + UiWidgets::buttonWidth(untick_label.c_str()) + style.ItemSpacing.x);
+   if (ImGui::Button(untick_label.c_str()))
+   {
+      for (auto& worktree : inventory.worktrees())
+      {
+         worktree._selected = false;
+      }
+   }
+
+   ImGui::SameLine();
+   if (UiWidgets::coloredButton(delete_label.c_str(), UiStyle::danger_button_color))
+   {
+      _removal_dialog.request(selected);
+   }
+   UiWidgets::tooltip("Asks first and lists what each worktree would lose, then deletes the folders.");
+   ImGui::EndChild();
+}
 
 void SpacePanel::draw(Inventory& inventory, const CleanupSettings& settings, UiLayout& layout)
 {
@@ -261,6 +361,7 @@ void SpacePanel::draw(Inventory& inventory, const CleanupSettings& settings, UiL
    ImGui::TextDisabled("Worktrees, repository stores and caches, grouped by repository. Larger boxes take more space.");
    ImGui::Spacing();
    drawLegend(totals);
+   drawSelectionBar(inventory, settings);
    ImGui::Spacing();
 
    if (groups.empty())

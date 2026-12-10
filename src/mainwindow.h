@@ -5,6 +5,7 @@
 #include "cachespanel.h"
 #include "cleanupsettings.h"
 #include "inventory.h"
+#include "removaldialog.h"
 #include "repositoriespanel.h"
 #include "spacepanel.h"
 #include "uilayout.h"
@@ -36,8 +37,9 @@ private:
    Inventory _inventory;
    UiLayout& _layout;
    CleanupSettings& _settings;
-   WorktreesPanel _worktrees_panel;
-   SpacePanel _space_panel;
+   RemovalDialog _removal_dialog;  // declared before the panels that refer to it
+   WorktreesPanel _worktrees_panel{_removal_dialog};
+   SpacePanel _space_panel{_removal_dialog};
    RepositoriesPanel _repositories_panel;
    CachesPanel _caches_panel;
    size_t _shown_log_lines = 0;

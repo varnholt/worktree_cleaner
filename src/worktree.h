@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <vector>
 
 /// \brief the coding agent that created or worked in a worktree.
 enum class Agent
@@ -61,6 +62,9 @@ std::string describeState(const Worktree& worktree);
 
 /// \brief says in a few words how git knows about the folder.
 const char* describeKind(WorktreeKind kind);
+
+/// \brief finds the worktree at the path; nullptr when there is none.
+const Worktree* findWorktree(const std::vector<Worktree>& worktrees, const std::filesystem::path& path);
 
 /// \brief returns the display name of an agent.
 const char* agentName(Agent agent);

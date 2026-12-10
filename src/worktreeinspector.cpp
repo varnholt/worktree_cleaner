@@ -85,6 +85,13 @@ void readStatus(Worktree& worktree)
    const auto status = runGit(worktree._path, {L"status", L"--porcelain=v1", L"--branch", L"--untracked-files=normal"});
    if (!status.succeeded())
    {
+      // the folder's .git link points at a repository store that is gone, so no git history is left to lose
+      if (status.message().find("not a git repository") != std::string::npos)
+      {
+         worktree._kind = WorktreeKind::Orphaned;
+         return;
+      }
+
       worktree._inspect_error = status.message();
       return;
    }

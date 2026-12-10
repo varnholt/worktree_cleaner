@@ -385,6 +385,8 @@ void MainWindow::drawContent()
          _caches_panel.draw(_inventory);
          break;
    }
+
+   _removal_dialog.draw(_inventory);
 }
 
 void MainWindow::drawLog()
