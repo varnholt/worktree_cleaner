@@ -1,9 +1,9 @@
-# Worktree Janitor
+# Worktree Cleaner
 
-[![build](https://github.com/varnholt/worktree_janitor/actions/workflows/build.yml/badge.svg)](https://github.com/varnholt/worktree_janitor/actions/workflows/build.yml)
+[![build](https://github.com/varnholt/worktree_cleaner/actions/workflows/build.yml/badge.svg)](https://github.com/varnholt/worktree_cleaner/actions/workflows/build.yml)
 
-**Download:** [latest Windows build](https://github.com/varnholt/worktree_janitor/releases/download/latest/worktree_janitor-windows-x64.zip)
-(rebuilt from every commit on `main`; all builds are on the [releases page](https://github.com/varnholt/worktree_janitor/releases)).
+**Download:** [latest Windows build](https://github.com/varnholt/worktree_cleaner/releases/download/latest/worktree_cleaner-windows-x64.zip)
+(rebuilt from every commit on `main`; all builds are on the [releases page](https://github.com/varnholt/worktree_cleaner/releases)).
 
 A small Windows tool that finds every git worktree Claude Code and Codex left on your local drives, shows what each one
 holds and how much space it takes, and removes the old ones that hold nothing worth keeping.
@@ -13,7 +13,7 @@ holds and how much space it takes, and removes the old ones that hold nothing wo
 The window has a header with the totals, a sidebar with four views and the cleanup rules, an activity log at the bottom
 and a status bar. Drag the dividers between the panes to resize them; hide the log with *Hide* and bring it back from the
 status bar. Ctrl + mouse wheel (or Ctrl + plus, minus, 0) changes the text size. Pane sizes, zoom, the chosen view and
-the cleanup rules are kept between runs in `%LOCALAPPDATA%\WorktreeJanitor\layout.ini`.
+the cleanup rules are kept between runs in `%LOCALAPPDATA%\WorktreeCleaner\layout.ini`.
 
 **Worktrees**: every worktree on every fixed drive, with the tool that made it, its repository, branch, how long it has
 been idle, its size and what removing it would lose. Click a row to see its details on the right; double-click opens the
@@ -65,4 +65,4 @@ cmake -S . -B build -A x64
 cmake --build build --config Release
 ```
 
-The program is `build/Release/worktree_janitor.exe`.
+The program is `build/Release/worktree_cleaner.exe`.

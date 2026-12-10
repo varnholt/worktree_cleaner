@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.28)
 
 # the only place that names the program; the code reads the display name and the identifier from here
-project(worktree_janitor LANGUAGES CXX)
-set(APPLICATION_DISPLAY_NAME "Worktree Janitor")
-set(APPLICATION_IDENTIFIER "WorktreeJanitor")
+project(worktree_cleaner LANGUAGES CXX)
+set(APPLICATION_DISPLAY_NAME "Worktree Cleaner")
+set(APPLICATION_IDENTIFIER "WorktreeCleaner")
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

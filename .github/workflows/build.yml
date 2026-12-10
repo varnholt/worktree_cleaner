@@ -23,12 +23,12 @@ jobs:
 
       - name: Package
         shell: pwsh
-        run: Compress-Archive -Path build/Release/worktree_janitor.exe, README.md -DestinationPath worktree_janitor-windows-x64.zip
+        run: Compress-Archive -Path build/Release/worktree_cleaner.exe, README.md -DestinationPath worktree_cleaner-windows-x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: worktree_janitor-windows-x64
-          path: worktree_janitor-windows-x64.zip
+          name: worktree_cleaner-windows-x64
+          path: worktree_cleaner-windows-x64.zip
 
       # every build of main replaces the files of the "latest" release, so the README can link to a fixed download address
       - name: Publish latest build
@@ -42,4 +42,4 @@ jobs:
           if ! gh release view latest > /dev/null 2>&1; then
             gh release create latest --title "Latest build" --notes "Built automatically from the newest commit on main." --prerelease
           fi
-          gh release upload latest worktree_janitor-windows-x64.zip --clobber
+          gh release upload latest worktree_cleaner-windows-x64.zip --clobber
