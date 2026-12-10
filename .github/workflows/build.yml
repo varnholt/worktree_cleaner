@@ -30,16 +30,16 @@ jobs:
           name: worktree_cleaner-windows-x64
           path: worktree_cleaner-windows-x64.zip
 
-      # every build of main replaces the files of the "latest" release, so the README can link to a fixed download address
+      # every build of main replaces the file of the "latest" release, so the README can link to a fixed download address.
+      # The tag itself stays put: GitHub refuses to move a tag onto a commit that changes this workflow file.
       - name: Publish latest build
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git tag -f latest
-          git push -f origin latest
           if ! gh release view latest > /dev/null 2>&1; then
-            gh release create latest --title "Latest build" --notes "Built automatically from the newest commit on main." --prerelease
+            gh release create latest --title "Latest build" --notes "Built automatically from main." --prerelease --target "$GITHUB_SHA"
           fi
           gh release upload latest worktree_cleaner-windows-x64.zip --clobber
+          gh release edit latest --notes "Built automatically from main, commit $GITHUB_SHA."
